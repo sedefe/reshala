@@ -36,6 +36,7 @@ std::ostream& operator<<(std::ostream& os, const DsStats& stats);
 class DualSimplex {
     const Scalar kPivotTolerance = 1e-6;
     const Index kMaxLinaAge = 50;
+    const Scalar kApqRelAccuracy = 1e-3;
 
    public:
     DualSimplex(Reshala& ctx) : ctx_(ctx) {}
