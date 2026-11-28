@@ -84,6 +84,7 @@ class DualSimplex {
 
     DenseVector c_n;
     DenseVector x_b;
+    DenseVector e_p;
     DenseVector a_p;
     DenseVector a_q;
     std::vector<int8_t> d_n;  // типы небазисных переменных
@@ -102,6 +103,8 @@ class DualSimplex {
     void Init();
     void Chuzr();
     void Chuzc();
+    void Btran();
+    void Price();
     void Ftran();
     bool Update();
     bool Rebuild(RebuildCause cause);
