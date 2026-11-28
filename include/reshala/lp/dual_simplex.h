@@ -37,6 +37,7 @@ class DualSimplex {
     const Scalar kPivotTolerance = 1e-6;
     const Index kMaxLinaAge = 50;
     const Scalar kApqRelAccuracy = 1e-3;
+    const Scalar kMinDseWeight = 1e-4;
 
    public:
     DualSimplex(Reshala& ctx) : ctx_(ctx) {}
@@ -86,6 +87,8 @@ class DualSimplex {
     DenseVector c_n;
     DenseVector x_b;
     DenseVector e_p;
+    DenseVector w_dse;
+    DenseVector tau;
     DenseVector a_p;
     DenseVector a_q;
     std::vector<int8_t> d_n;  // типы небазисных переменных

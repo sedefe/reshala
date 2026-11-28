@@ -23,6 +23,8 @@ void DualSimplex::SetModelImpl(MilpModel& model) {
     c_n.resize(n);
     x_b.resize(m);
     e_p.resize(m);
+    w_dse.resize(m, 1.);
+    tau.resize(m);
     a_p.resize(n);
     a_q.resize(m);
     d_n.resize(n);
@@ -140,7 +142,10 @@ void DualSimplex::Btran() {
 
 void DualSimplex::Price() { MulNLeft(e_p, a_p); }
 
-void DualSimplex::Ftran() { lina.Ftran(model_.GetCol(basis.NonBasis()[iv_entering]), a_q); }
+void DualSimplex::Ftran() {
+    lina.Ftran(model_.GetCol(basis.NonBasis()[iv_entering]), a_q);
+    lina.Ftran(e_p, tau);
+}
 
 void DualSimplex::GetBasicRow(Index ic, DenseVector& res) const {
     DenseVector e(m, 0.0);
