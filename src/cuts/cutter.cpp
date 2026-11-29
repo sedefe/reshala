@@ -46,11 +46,10 @@ void Cutter::Run(Solution& sol) {
 
         if (n_added > 0) {
             LpBasis basis = orig_basis;
-            ds.SetModel(model);
             basis.AddBasicVars(n_added);
-            ds.SetBasis(basis);
+            ds.SetModel(model, basis);
 
-            sol = ds.Solve(true);
+            sol = ds.Solve();
             ctx_.GetHeurMng().RunStartHeus(HeuristicTrigger::kCut, sol);
             if (sol.y > ctx_.GetMip().GetDual()) {
                 ctx_.GetMip().UpdDual(sol.y);

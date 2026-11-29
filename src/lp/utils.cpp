@@ -13,7 +13,7 @@ std::string RebuildCause2Str(RebuildCause cause) {
         case RebuildCause::kMbOpt:
             return "Mb optimal";
         case RebuildCause::kMbInf:
-            return "Mb Infeasible";
+            return "Mb infeasible";
         case RebuildCause::kNumIssue:
             return "Num issue";
         default:

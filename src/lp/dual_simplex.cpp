@@ -5,11 +5,21 @@
 namespace reshala {
 
 void DualSimplex::SetModel(MilpModel& model) {
+    basis = LpBasis(model.GetNCons(), model.GetNVars());
+    SetModelImpl(model);
+}
+
+void DualSimplex::SetModel(MilpModel& model, const LpBasis& new_basis) {
+    basis = new_basis;
+    SetModelImpl(model);
+}
+
+void DualSimplex::SetModelImpl(MilpModel& model) {
     model_orig_ = &model;
     model_ = model;
     m = model_.GetNCons();
     n = model_.GetNVars();
-    basis = LpBasis(m, n);
+
     c_n.resize(n);
     x_b.resize(m);
     e_p.resize(m);
@@ -22,66 +32,16 @@ void DualSimplex::SetModel(MilpModel& model) {
     lina = Lina(model_.GetAc(), model_.GetAr(), &basis);
 
     iv_leaving = iv_entering = -1;
-}
 
-void DualSimplex::SetBasis(const LpBasis& new_basis) {
-    basis = new_basis;
     Rebuild(RebuildCause::kInit);
 }
 
-void DualSimplex::Init() {
-    // basic -> non_basis -> c_n -> d_n -> x_b
-    basis.Reset();
-    lina.Refactor();
-
-    std::copy_n(model_.GetObj().coefficients.begin(), n, c_n.begin());
-
-    DenseVector x_n(n, 0);
-    for (Index iv = 0; iv < n; iv++) {
-        Index i_nb = basis.NonBasis()[iv];
-        const Bounds& bnd = model_.GetBounds(i_nb);
-        switch (model_.GetType(i_nb)) {
-            case BndType::kBoxed:
-                if (c_n[iv] >= 0.0) {
-                    d_n[iv] = 1;
-                    x_n[iv] = bnd.le;
-                } else {
-                    d_n[iv] = -1;
-                    x_n[iv] = bnd.ri;
-                }
-                break;
-            case BndType::kLower:
-                d_n[iv] = 1;
-                x_n[iv] = bnd.le;
-                break;
-            case BndType::kUpper:
-                d_n[iv] = -1;
-                x_n[iv] = bnd.ri;
-                break;
-            case BndType::kFree:
-                d_n[iv] = 1;  // Todo тут ещё a_p[iv] надо смотреть
-                x_n[iv] = 0.0;
-                break;
-            case BndType::kFixed:
-                d_n[iv] = 0;
-                x_n[iv] = bnd.le;
-                break;
-            default:
-                assert(false);
-        }
-    }
-
-    MulNRight(x_n, x_b);
-    for (Scalar& x : x_b) x = -x;
-
-    RefreshSolution();
+void DualSimplex::ResetBasis() {
+    basis = LpBasis(m, n);
+    Rebuild(RebuildCause::kInit);
 }
 
-Solution DualSimplex::Solve(bool warm) {
-    if (!warm) {
-        Init();
-    }
-
+Solution DualSimplex::Solve() {
     sol.status = LpStatus::kUnknown;
     Scalar cutoff = ctx_.GetMip().GetCutoff();
     RebuildCause rebuild_cause = RebuildCause::kHz;
@@ -136,18 +96,20 @@ Solution DualSimplex::Solve(bool warm) {
         }
 
         {
-            if (rebuild_cause == RebuildCause::kMbOpt) {
-                sol.status = LpStatus::kOptimal;
-                break;
-            }
-            if (rebuild_cause == RebuildCause::kMbInf) {
-                sol.status = LpStatus::kInfeasible;
-                break;
-            }
-            if (sol.y >= cutoff) {
-                stats.n_dropped++;
-                sol.status = LpStatus::kDropped;
-                break;
+            if (IsFresh()) {
+                if (rebuild_cause == RebuildCause::kMbOpt) {
+                    sol.status = LpStatus::kOptimal;
+                    break;
+                }
+                if (rebuild_cause == RebuildCause::kMbInf) {
+                    sol.status = LpStatus::kInfeasible;
+                    break;
+                }
+                if (sol.y >= cutoff) {
+                    stats.n_dropped++;
+                    sol.status = LpStatus::kDropped;
+                    break;
+                }
             }
         }
 

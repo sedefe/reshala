@@ -28,7 +28,7 @@ Solution Diving::InternalRun(const Solution& relaxed) {
 
     DualSimplex ds(ctx_);
     ds.SetModel(model);
-    sol = ds.Solve(false);
+    sol = ds.Solve();
 
     while (true) {
         if (sol.status != LpStatus::kOptimal) break;
@@ -49,7 +49,7 @@ Solution Diving::InternalRun(const Solution& relaxed) {
         else
             bnd.le = rb;
         ds.SetBounds(cand, bnd);
-        sol = ds.Solve(true);
+        sol = ds.Solve();
     }
 
     return do_presolve ? presolver.Postsolve(sol) : sol;

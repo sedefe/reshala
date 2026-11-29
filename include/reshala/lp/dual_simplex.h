@@ -41,8 +41,9 @@ class DualSimplex {
    public:
     DualSimplex(Reshala& ctx) : ctx_(ctx) {}
     void SetModel(MilpModel& model);
-    void SetBasis(const LpBasis& basis);
-    Solution Solve(bool warm);
+    void SetModel(MilpModel& model, const LpBasis& new_basis);
+    void ResetBasis();
+    Solution Solve();
 
     inline const DsStats& GetStats() const { return stats; }
     inline const LpBasis& GetBasis() const { return basis; }
@@ -66,7 +67,7 @@ class DualSimplex {
 
     void GetBasicRow(Index ic, DenseVector& res) const;
 
-    inline bool IsFresh() const { return lina.GetAge() == 0; }
+    inline bool IsFresh() const { return n_updates_ == 0; }
 
    private:
     Reshala& ctx_;
@@ -100,6 +101,9 @@ class DualSimplex {
 
     Lina lina;
 
+    Index n_updates_;
+
+    void SetModelImpl(MilpModel& model);
     void Init();
     void Chuzr();
     void Chuzc();

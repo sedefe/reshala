@@ -3,10 +3,22 @@
 namespace reshala {
 
 bool DualSimplex::Rebuild(RebuildCause cause) {
-    auto res = lina.Refactor();
-    if (res != LinaResult::kOk) {
-        // std::cerr << "Rebuild: degenerate basis\n";
-        return false;
+    n_updates_ = 0;
+
+    LinaResult lina_res;
+    bool strict_d_n = (cause == RebuildCause::kInit or cause == RebuildCause::kNumIssue);
+    switch (cause) {
+        case RebuildCause::kInit:
+        case RebuildCause::kAge:
+        case RebuildCause::kNumIssue:
+            lina_res = lina.Refactor();
+            if (lina_res != LinaResult::kOk) {
+                // std::cerr << "Rebuild: degenerate basis\n";
+                return false;
+            }
+            break;
+        default:
+            break;
     }
 
     DenseVector c_b(m);
@@ -39,8 +51,7 @@ bool DualSimplex::Rebuild(RebuildCause cause) {
                         d_n[iv] = 1;
                     } else if (StrongLt(c_n[iv], 0.0)) {
                         d_n[iv] = -1;
-                    } else if (d_n[iv] == 0) {
-                        // Мог остаться артефакт после изменения модели (новых катов)
+                    } else if (strict_d_n) {
                         if (c_n[iv] >= 0.0) {
                             d_n[iv] = 1;
                         } else {
@@ -67,7 +78,7 @@ bool DualSimplex::Rebuild(RebuildCause cause) {
             }
         }
         if (cause == RebuildCause::kAge) {
-            // If the rebuild caused by simplex, d_n[iv_entering] is defined by s_p
+            // If the rebuild was caused by aging, d_n[iv_entering] is defined by s_p
             BndType type = model_.GetType(basis.NonBasis()[iv_entering]);
             d_n[iv_entering] = (type == BndType::kFixed) ? 0 : (s_p > 0 ? -1 : 1);
         }
@@ -87,6 +98,8 @@ bool DualSimplex::Rebuild(RebuildCause cause) {
 }
 
 bool DualSimplex::Update() {
+    n_updates_++;
+
     auto res = lina.Update(iv_leaving, iv_entering);
     if (res != LinaResult::kOk) {
         // std::cerr << "Update: degenerate basis\n";
