@@ -3,4 +3,5 @@ target_sources(${PROJECT_NAME}-lib PRIVATE
     branching.cpp
     history.cpp
     milp.cpp
+    mip_tracker.cpp
 )

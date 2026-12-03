@@ -1,7 +1,5 @@
 #pragma once
 
-#include <atomic>
-
 #include "reshala/lp/dual_simplex.h"
 #include "reshala/milp/utils.h"
 #include "reshala/model/milp_model.h"
@@ -26,14 +24,7 @@ class MipTracker {
     Scalar GetGap() const { return gap_; }
     Scalar GetCutoff() const { return cutoff_; };
 
-    bool TestPrimal(const Solution& sol) {
-        if (sol.status != LpStatus::kOptimal) return false;
-        if (best_sol_.y <= sol.y) return false;
-        if (!model_.IsIntegerFeasible(sol.x)) return false;
-        best_sol_ = sol;
-        Recalc();
-        return true;
-    }
+    bool TestPrimal(const Solution& sol);
     void UpdDual(Scalar dual) {
         dual_ = dual;
         Recalc();
