@@ -44,6 +44,14 @@ void DualSimplex::Chuzc() {
         x_q = GetXnValue(iv_entering);
         theta_p = d_n[iv_entering] * primal_infeasibility / a_pq;
         theta_d = s_p * c_q / a_pq;
+
+        {  // Possible BFRT
+            Index i_nb = basis.NonBasis()[iv_entering];
+            auto range = model_.GetBounds(i_nb).ri - model_.GetBounds(i_nb).le;
+            if (StrongGt(primal_infeasibility, a_pq * range)) {
+                stats.n_flippable++;
+            }
+        }
     }
 }
 

@@ -29,6 +29,7 @@ struct DsStats {
     Index n_iter = 0;
     Index n_dropped = 0;
     Index n_aborted = 0;
+    Index n_flippable = 0;
     std::unordered_map<NumIssue, Index> num_issues;
 };
 std::ostream& operator<<(std::ostream& os, const DsStats& stats);
