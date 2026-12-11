@@ -8,6 +8,8 @@ void DualSimplex::Chuzc() {
     Scalar threshold = kInf;
 
     for (Index iv = 0; iv < n; iv++) {
+        if (model_.GetType(basis.NonBasis()[iv]) == BndType::kFixed) continue;
+
         a_pj = a_p[iv] * (s_p * d_n[iv]);
         if (a_pj > kPivotTolerance) {
             c_j = c_n[iv] * d_n[iv];
@@ -19,6 +21,8 @@ void DualSimplex::Chuzc() {
 
     a_pq = kPivotTolerance;  // Чтобы ниже не сравнивать a_pj с kPivotTolerance
     for (Index iv = 0; iv < n; iv++) {
+        if (model_.GetType(basis.NonBasis()[iv]) == BndType::kFixed) continue;
+
         a_pj = a_p[iv] * (s_p * d_n[iv]);
         if (a_pj > a_pq) {
             c_j = c_n[iv] * d_n[iv];
