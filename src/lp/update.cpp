@@ -88,7 +88,7 @@ bool DualSimplex::Rebuild(RebuildCause cause) {
         DenseVector x_n(n, 0.0);
         for (Index iv = 0; iv < n; iv++) x_n[iv] = GetXnValue(iv);
         MulNRight(x_n, tmp);
-        lina.Ftran(tmp, x_b);
+        lina.Ftran(tmp, x_b, FtranType::kUpd);
         for (Scalar& x : x_b) x = -x;
     }
 

@@ -66,7 +66,7 @@ void Lina::EtaBtran(const Eta& eta, DenseVector& x) const {
     x[p] += (x[p] - d) / eta.diag;
 }
 
-void Lina::Ftran(const SparseVector& b, DenseVector& res) {
+void Lina::Ftran(const SparseVector& b, DenseVector& res, FtranType type) const {
     // B x = b
     // P^T L U E1 .. Ek x = b
     // x = Ek^-1 .. E1^-1 U^-1 L^-1 P b
@@ -86,10 +86,12 @@ void Lina::Ftran(const SparseVector& b, DenseVector& res) {
         EtaFtran(etas[i], res);
     }
 
-    ftran_res = SparseVector(res);  // For update
+    if (type == FtranType::kFtran) {
+        ftran_res = SparseVector(res);  // For update
+    }
 }
 
-void Lina::Ftran(const DenseVector& x, DenseVector& res) const {
+void Lina::Ftran(const DenseVector& x, DenseVector& res, FtranType type) const {
     for (Index i = 0; i < m; i++) {
         res[row_perm_inv[i]] = x[i];
     }

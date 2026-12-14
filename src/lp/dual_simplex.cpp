@@ -140,7 +140,7 @@ void DualSimplex::Btran() {
 
 void DualSimplex::Price() { MulNLeft(e_p, a_p); }
 
-void DualSimplex::Ftran() { lina.Ftran(model_.GetCol(basis.NonBasis()[iv_entering]), a_q); }
+void DualSimplex::Ftran() { lina.Ftran(model_.GetCol(basis.NonBasis()[iv_entering]), a_q, FtranType::kFtran); }
 
 void DualSimplex::GetBasicRow(Index ic, DenseVector& res) const {
     DenseVector e(m, 0.0);

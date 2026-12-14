@@ -23,6 +23,7 @@ struct LinaStats {
 std::ostream& operator<<(std::ostream& os, const LinaStats& stats);
 
 enum class LinaResult { kOk, kDegenerate, kUnknown };
+enum class FtranType { kFtran, kUpd, kBfrt };
 
 class Lina {
     static LinaStats stats;
@@ -36,9 +37,9 @@ class Lina {
     inline Index GetAge() const { return etas.size(); }
 
     void Btran(const SparseVector& b, DenseVector& res) const;
-    void Btran(DenseVector& x, DenseVector& res) const;   // NB: x is modified!
-    void Ftran(const SparseVector& b, DenseVector& res);  // NB: stores the result
-    void Ftran(const DenseVector& x, DenseVector& res) const;
+    void Btran(DenseVector& x, DenseVector& res) const;  // NB: x is modified!
+    void Ftran(const SparseVector& b, DenseVector& res, FtranType type) const;
+    void Ftran(const DenseVector& x, DenseVector& res, FtranType type) const;
     LinaResult Update(Index iv_leaving, Index iv_entering);
 
     inline const LinaStats& GetStats() const { return stats; }
@@ -64,7 +65,7 @@ class Lina {
 
     std::vector<std::vector<Index>> row_front;
 
-    SparseVector ftran_res;
+    mutable SparseVector ftran_res;
 
     LinaResult ProdForm(Index iv_leaving, Index iv_entering);
 
