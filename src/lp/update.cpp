@@ -122,7 +122,6 @@ bool DualSimplex::Update() {
     }
 
     {  // Update d_n
-        const Bounds& bnd = model_.GetBounds(basis.NonBasis()[iv_entering]);
         BndType type = model_.GetType(basis.NonBasis()[iv_entering]);
         d_n[iv_entering] = (type == BndType::kFixed) ? 0 : (s_p > 0 ? -1 : 1);
     }

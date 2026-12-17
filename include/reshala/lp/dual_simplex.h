@@ -121,6 +121,7 @@ class DualSimplex {
     void MulNRight(const DenseVector& x, DenseVector& res) const;
 
     void DebugPrint();
+    void Check();
 };
 
 }  // namespace reshala

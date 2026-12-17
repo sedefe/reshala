@@ -136,4 +136,53 @@ void DualSimplex::DebugPrint() {
     std::cout << "\n";
 }
 
+void DualSimplex::Check() {
+    {  // B xb + N xn = 0
+        DenseVector tmp(m, 0);
+        for (Index ic = 0; ic < m; ic++) {
+            Index ib = basis.Basis()[ic];
+            auto a = ib < n ? model_.GetCol(ib) : SparseVector::UnitVector(m, ib - n);
+            for (SvIterator el(a); el; ++el) tmp[el.index()] += el.value() * x_b[ic];
+        }
+        for (Index iv = 0; iv < n; iv++) {
+            Index inb = basis.NonBasis()[iv];
+            auto a = inb < n ? model_.GetCol(inb) : SparseVector::UnitVector(m, inb - n);
+            for (SvIterator el(a); el; ++el) tmp[el.index()] += el.value() * GetXnValue(iv);
+        }
+
+        Scalar max_err = 0;
+        for (Index ic = 0; ic < m; ic++) {
+            max_err = std::max(max_err, tmp[ic]);
+        }
+        if (!IsZero(max_err)) {
+            printf("DS check: LinSys max err: %g\n", max_err);
+        }
+    }
+
+    {  // Dual feas
+        Scalar max_err = 0;
+        Index iv_worst = -1;
+        for (Index iv = 0; iv < n; iv++) {
+            auto err = -d_n[iv] * c_n[iv];
+            if (err > max_err) {
+                err = max_err;
+                iv_worst = iv;
+            }
+        }
+        if (!IsZero(max_err)) {
+            printf("DS check: Dual infeas: v%d: d_n = %d, c_n = %g\n", iv_worst, d_n[iv_worst],
+                   c_n[iv_worst]);
+        }
+    }
+
+    {  // Objective
+        Scalar y = sol.y;
+        RefreshSolution();
+        std::swap(y, sol.y);
+        if (std::abs(y - sol.y) > kEpsZero * std::max(1., std::abs(y))) {
+            printf("DS objective diverged: y=%5g, shall be %5g\n", sol.y, y);
+        }
+    }
+}
+
 }  // namespace reshala
